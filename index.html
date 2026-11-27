@@ -1,370 +1,615 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>个人首页</title>
-    <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
-    <link rel="icon" href="./favicon.ico" type="image/x-icon">
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xu Mian · 个人主页 | 厦门大学人工智能</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<script src="https://aisearch-task.bj.bcebos.com/static/echarts-5.6.0.min.js"></script>
+<script src="https://aisearch-task.bj.bcebos.com/static/gsap-3.12.7.min.js"></script>
 <style>
-    * {
-        margin: 0;
-        padding: 0
-    }
+  :root{
+    --brand-rgb: 0,91,172;
+    --accent-rgb: 233,113,50;
+    --ink: #16202f;
+    --muted: #5b6b80;
+    --muted-2: #8a97a8;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    color: var(--ink);
+    font-family:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 8% -8%, rgba(0,91,172,.10), transparent 62%),
+      radial-gradient(820px 460px at 102% 2%, rgba(233,113,50,.09), transparent 58%),
+      linear-gradient(180deg,#f7fafd 0%,#ffffff 38%,#f1f6fb 100%);
+    background-attachment: fixed;
+  }
+  .display-serif{ font-family: Georgia,'Times New Roman',serif; letter-spacing:-.015em; }
+  .zh-serif{ font-family:'Songti SC','STSong','SimSun',serif; }
 
-    .home {
-        height: 100%;
-        overflow: hidden;
-    }
+  @keyframes riseIn{
+    from{ opacity:.94; translate: 0 12px; }
+    to{ opacity:1; translate: 0 0; }
+  }
+  .stagger > *{ animation: riseIn .7s cubic-bezier(.2,.8,.2,1) both; }
+  .stagger > *:nth-child(1){ animation-delay:.04s; }
+  .stagger > *:nth-child(2){ animation-delay:.10s; }
+  .stagger > *:nth-child(3){ animation-delay:.16s; }
+  .stagger > *:nth-child(4){ animation-delay:.22s; }
+  .stagger > *:nth-child(5){ animation-delay:.28s; }
+  .stagger > *:nth-child(6){ animation-delay:.34s; }
+  .stagger > *:nth-child(7){ animation-delay:.40s; }
+  .stagger > *:nth-child(8){ animation-delay:.46s; }
 
-    .content {
-        perspective: 340px;
-        width: 100%;
-        position: relative;
-    }
+  .nav-link{ padding:.42rem .7rem; border-radius:.6rem; color:#4a5a70; transition: color .25s ease, background-color .25s ease; }
+  .nav-link:hover{ color: rgb(var(--brand-rgb)); background: rgba(0,91,172,.07); }
 
-    h1 {
-        color: white;
-        text-align: center;
-    }
+  .card{
+    background: rgba(255,255,255,.80);
+    border: 1px solid rgba(0,91,172,.10);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px rgba(16,42,80,.03);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
+  }
+  .card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 20px 44px -22px rgba(0,60,120,.38);
+    border-color: rgba(0,91,172,.32);
+  }
 
-    span {
-        display: block;
-        text-align: center;
-    }
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:.45rem;
+    background: rgb(var(--brand-rgb)); color:#fff;
+    padding:.66rem 1.15rem; border-radius:999px;
+    font-size:15px; font-weight:600; text-decoration:none;
+    box-shadow: 0 12px 26px -14px rgba(0,91,172,.75);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 18px 32px -14px rgba(0,91,172,.85); }
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:.45rem;
+    border:1px solid rgba(0,91,172,.22); color: rgb(var(--brand-rgb));
+    padding:.66rem 1.15rem; border-radius:999px;
+    font-size:15px; font-weight:600; text-decoration:none;
+    background: rgba(255,255,255,.72);
+    transition: background-color .3s ease, border-color .3s ease, transform .3s ease;
+  }
+  .btn-ghost:hover{ background: rgba(0,91,172,.07); border-color: rgba(0,91,172,.4); transform: translateY(-2px); }
 
-    .stars {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 2px;
-        height: 2px;
-        z-index: 999;
-        border-radius: 50%;
-        box-shadow: -447px 387px #c4c4c4, -401px 118px #fafafa, -109px 217px #d9d9d9, -680px -436px #e3e3e3, 514px 360px #cccccc, -708px 298px #e8e8e8, -696px -270px #ededed, 116px -128px #f7f7f7, 179px 35px white, -404px -90px whitesmoke, -331px -309px #c4c4c4, -363px -24px #d1d1d1, 277px 416px #fafafa, -145px -244px whitesmoke, 123px 62px #d4d4d4, -407px 418px #d9d9d9, 535px 237px #d9d9d9, -466px -78px #f7f7f7, 257px 287px #dedede, 327px -398px #e0e0e0, -602px -38px #c2c2c2, 128px 398px #e6e6e6, 274px -446px #d1d1d1, -602px -298px #c7c7c7, 526px -5px #c4c4c4, -90px -158px #fcfcfc, 5px 294px whitesmoke, -633px 229px #c4c4c4, -475px 427px #dedede, 586px -453px #f2f2f2, 180px -432px #c7c7c7, -637px -88px #cfcfcf, -453px 308px #d6d6d6, -111px 1px #d9d9d9, 573px -450px #ededed, 198px 300px #d6d6d6, -355px 166px #dedede, -715px 13px #e3e3e3, 262px -104px #d1d1d1, 147px 325px #dbdbdb, 1px 399px #dbdbdb, 286px -100px white, 43px -329px #e8e8e8, 617px 55px #d9d9d9, -168px -392px #cccccc, 84px 219px #c9c9c9, 507px -226px #d9d9d9, -327px -70px #e6e6e6, 386px -212px #c4c4c4, -717px 4px #cfcfcf, 502px -231px #e3e3e3, 302px 56px #ededed, 649px 341px #c7c7c7, 569px 350px #c9c9c9, 516px -31px #e6e6e6, 689px 447px #c2c2c2, 591px -206px #fafafa, 422px -137px #e6e6e6, -510px -324px #cccccc, -649px 287px #c2c2c2, -194px -48px #f7f7f7, -279px -329px #d1d1d1, -406px 478px #dbdbdb, -735px -87px #c9c9c9, 30px -197px #dedede, -564px 233px #e6e6e6, -486px -324px #ededed, -54px -7px #ededed, -441px -194px #e3e3e3, -133px -95px #e0e0e0, -722px -73px #d6d6d6, 595px 423px #ededed, 568px -39px #ededed, 370px 377px #d1d1d1, -419px -102px #fcfcfc, -450px 109px #c4c4c4, -57px -119px #d1d1d1, -582px 150px #e6e6e6, 206px -263px #cfcfcf, 582px -461px #c9c9c9, -268px -141px #d9d9d9, -148px 291px #c7c7c7, 254px -179px #c9c9c9, 725px 424px #f0f0f0, 391px -150px #ebebeb, 89px -299px #d4d4d4, 170px 1px #c9c9c9, 243px 209px #c7c7c7, 27px 460px #c9c9c9, -465px -380px #d4d4d4, 530px -360px whitesmoke, -626px 53px #e0e0e0, 706px 218px #d9d9d9, 40px -82px #cccccc, -5px -212px #e6e6e6, -742px 33px #ebebeb, -714px 478px #e0e0e0, -585px -125px #cccccc, -216px 348px #cfcfcf, 601px 332px #ededed, 344px -88px #c4c4c4, 659px -22px #d1d1d1, -411px 188px #d6d6d6, -423px -206px #fcfcfc, -359px -136px #cfcfcf, 612px 406px whitesmoke, 725px 96px whitesmoke, 363px -446px white, -204px 325px #c9c9c9, 740px 176px #fafafa, -489px -352px white, -638px 64px #dbdbdb, 537px -65px #dbdbdb, 151px -32px #ebebeb, 681px 212px #fcfcfc, 604px -149px #e6e6e6, -542px -398px #c4c4c4, -707px 66px whitesmoke, -381px 258px #cfcfcf, -30px 332px #d6d6d6, 512px -381px #c9c9c9, 195px 288px #cccccc, -278px 479px #c7c7c7, 27px -208px #d6d6d6, -288px 15px white, -680px 248px #dedede, 433px 31px #c9c9c9, 150px -206px #d4d4d4, -79px 247px white, -594px 115px #e0e0e0, 99px 292px #e0e0e0, 673px -269px #dedede, -257px -64px #d1d1d1, 449px 81px #f2f2f2, 18px -99px #d1d1d1, -694px 415px #f7f7f7, 240px 264px #e0e0e0, 450px -172px white, 383px 7px #e8e8e8, 338px -73px #c9c9c9, 291px -19px #ebebeb, 659px 137px #d1d1d1, 602px -6px #fcfcfc, 554px 249px #ebebeb, 625px 356px #d9d9d9, 579px -183px #d6d6d6, -20px 250px white, -401px 431px #c4c4c4, -645px -232px #cccccc, -265px -148px white, 553px 258px #d1d1d1, 166px -360px #ebebeb, 719px 51px #ededed, 612px -129px #ebebeb, -465px -104px #f2f2f2, -154px -121px #d9d9d9, -1px 330px #f2f2f2, -666px 248px #f7f7f7, -720px 264px #ededed, 148px -365px #e6e6e6, -388px -349px #c4c4c4, 128px -88px #e3e3e3, -683px -274px #fafafa, -341px 41px #c9c9c9, -59px -471px #f0f0f0, -3px -427px #c2c2c2, 418px 167px #d6d6d6, 343px 247px #c7c7c7, 623px -347px #d1d1d1, 716px -217px white, 243px -409px whitesmoke, -75px -126px #d6d6d6, -730px -91px #c9c9c9, -210px -397px #cfcfcf, -349px 180px #c9c9c9, -567px -281px #e0e0e0, -460px 381px #fcfcfc, -310px -22px #ededed, 450px -1px #dbdbdb, -405px -328px #e3e3e3, 5px 332px #d6d6d6, -294px 302px #fcfcfc, -398px 97px whitesmoke, -696px 325px #cfcfcf, -589px 110px #d6d6d6, 353px -411px #dbdbdb, -697px -318px #ebebeb, -114px -72px #f0f0f0, 259px -193px #fcfcfc, 60px 26px #e6e6e6, -63px -232px white, 205px -372px #f7f7f7, -464px -333px #f2f2f2, -374px 123px white, -377px -386px #c7c7c7, -80px 337px #cccccc, 478px -178px #dbdbdb, 222px 420px #ebebeb, -707px 99px #c4c4c4, 716px -132px #fafafa, -253px -286px #e3e3e3, 646px 178px #f0f0f0, 201px 24px #d1d1d1, 178px -58px #c7c7c7, -557px 368px #ededed, 0px 219px #d9d9d9, -266px -269px #cccccc, 242px -197px #c9c9c9, -419px 193px #c2c2c2, -47px 91px #c7c7c7, -109px 75px #c2c2c2, -146px -453px #d6d6d6, 671px -350px #f2f2f2, 421px -91px #d9d9d9, 738px 19px #ededed, -316px -155px #dedede, 419px 244px #fcfcfc, -278px -418px #d6d6d6, -581px -181px #fcfcfc, 139px 264px #d9d9d9, 691px -11px #ebebeb, -622px 402px #c2c2c2, 219px 396px #f0f0f0, -149px -423px white, -716px -78px #d9d9d9, -590px 341px #e6e6e6, -208px 79px #d6d6d6, -227px -24px #f7f7f7, 239px 262px #d1d1d1, 740px 443px #f7f7f7, 509px 134px #d6d6d6, -555px 232px #e8e8e8, -67px -427px #cfcfcf, -368px 250px #f7f7f7, 715px -415px #fafafa, 411px -301px #f0f0f0, -322px 287px #d9d9d9, -429px -90px #f2f2f2, -327px -387px #f0f0f0, -491px 183px #c2c2c2, -133px 250px #d4d4d4, 538px 139px #e3e3e3, -417px -125px #f0f0f0, 653px -351px #e6e6e6, -549px 38px #d4d4d4, 602px 110px whitesmoke, 415px 105px #e0e0e0, -733px -371px #cfcfcf, 286px 403px #d4d4d4, 11px 320px #c4c4c4, -597px 158px whitesmoke, 716px -350px whitesmoke, 321px 67px #fafafa, -237px -300px #cfcfcf, 74px 152px #c9c9c9, 587px -123px #fcfcfc, 699px -332px whitesmoke, 399px 355px #f7f7f7, -323px 314px #dbdbdb, 89px 416px #c7c7c7, 445px 38px #e3e3e3, 572px 122px #c4c4c4, -258px 372px white, 49px 306px #d9d9d9, 437px -35px #dedede, 566px 174px #f2f2f2, 732px -299px whitesmoke, -410px 394px #ededed, 131px -415px white, 19px -326px #e8e8e8, -700px -188px #d1d1d1, 96px -1px #e0e0e0, -328px -396px #f0f0f0, -117px -214px #fcfcfc, -53px 261px #ebebeb, 80px 134px #d6d6d6, -364px -216px white, -636px -125px #dbdbdb, -639px -265px #e3e3e3, 208px 98px #c7c7c7, 172px 467px #e0e0e0, 435px 309px #e3e3e3, 194px -259px #f0f0f0, 209px -186px #c9c9c9, -312px 418px #fafafa, 229px 407px #c9c9c9, -449px -357px #fafafa, 674px 121px #e8e8e8, 608px -429px #ebebeb, -431px -428px #cfcfcf, 105px 462px #e3e3e3, -179px -372px #e3e3e3, 143px -317px #d6d6d6, -449px -149px #fafafa, -544px 250px #dedede, -220px -323px whitesmoke, 658px 8px whitesmoke, -656px -244px #e8e8e8, 347px 11px whitesmoke, 694px -230px #f7f7f7, -317px 1px #c4c4c4, 28px 23px #fcfcfc, -382px 321px #dbdbdb, 632px -74px #c4c4c4, 154px -245px #c2c2c2, -553px 337px #d6d6d6, -48px -243px #d1d1d1, 92px -391px #cccccc, -71px -256px #cfcfcf, -372px 57px #d9d9d9, 369px -140px #fcfcfc, 675px 81px #c2c2c2, -663px 254px #cccccc, 703px -203px #ededed, 74px -363px #c2c2c2, 643px -458px #d1d1d1, 198px 359px #cccccc, 265px 309px #d4d4d4, -353px -368px #e8e8e8, -465px 439px whitesmoke, 693px 360px #c9c9c9, 634px -397px #d1d1d1, 467px 25px whitesmoke, -558px -272px #e6e6e6, 671px 69px #dbdbdb, 407px 357px #cfcfcf, 379px 80px white, 10px -203px #c9c9c9, 104px -292px #f0f0f0, -667px -29px #d1d1d1, 557px -155px #e6e6e6, -505px 115px #cfcfcf, -605px 164px #f2f2f2, -108px -223px #e0e0e0, 523px -156px #ebebeb, 691px 230px white, -507px -13px #d1d1d1, -349px 332px #dedede, 520px 266px whitesmoke, -66px -250px #e6e6e6, -496px -449px #ebebeb, 414px -170px #dedede, -649px 230px #ebebeb, 598px -92px #c7c7c7, -638px 113px #c2c2c2, 151px 363px #f7f7f7, -445px -241px #f0f0f0, 527px -14px #dedede, 203px -61px #cfcfcf, -716px -284px #ebebeb, -525px 134px #c2c2c2;
-        animation: fly 15s linear infinite;
-        transform-style: preserve-3d;
-    }
+  .badge{
+    display:inline-flex; align-items:center; gap:.35rem;
+    padding:.4rem .78rem; border-radius:999px;
+    font-size:12.5px; font-weight:600; letter-spacing:.01em;
+    border:1px solid rgba(0,91,172,.16);
+    background: rgba(0,91,172,.06); color:#0a4a86;
+  }
+  .badge.accent{ border-color: rgba(233,113,50,.30); background: rgba(233,113,50,.10); color:#b3521c; }
 
-    .stars:before,
-    .stars:after {
-        content: "";
-        position: absolute;
-        width: inherit;
-        height: inherit;
-        box-shadow: inherit;
-    }
+  .chip{
+    display:inline-flex; align-items:center;
+    padding:.28rem .62rem; border-radius:999px;
+    font-size:12px; font-weight:600;
+    background: rgba(0,91,172,.09); color:#0a4a86;
+    font-family:'SF Mono','Menlo','Consolas',monospace;
+  }
+  .chip.accent{ background: rgba(233,113,50,.12); color:#b3521c; }
 
-    .stars:before {
-        transform: translateZ(-300px);
-        opacity: .6;
-    }
+  .kpi{
+    background: rgba(255,255,255,.82);
+    border:1px solid rgba(0,91,172,.10);
+    border-radius:16px; padding:1rem 1.05rem;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
+  }
+  .kpi:hover{ transform: translateY(-4px); box-shadow: 0 20px 44px -22px rgba(0,60,120,.35); border-color: rgba(0,91,172,.30); }
+  .kpi-num{ font-family: Georgia,'Times New Roman',serif; font-size:40px; line-height:1; font-weight:700; color: rgb(var(--brand-rgb)); }
+  .kpi-unit{ font-size:15px; font-weight:600; margin-left:.15rem; color:#4a5a70; font-family:'PingFang SC','Microsoft YaHei',sans-serif; }
+  .kpi-label{ margin-top:.6rem; font-size:15px; font-weight:600; color:#16202f; }
+  .kpi-sub{ margin-top:.2rem; font-size:12px; color:#8a97a8; letter-spacing:.03em; }
+  @media (max-width:640px){ .kpi-num{ font-size:32px; } }
 
-    .stars:after {
-        transform: translateZ(-600px);
-        opacity: .4;
-    }
+  .tl{ position:relative; padding-left:1.6rem; }
+  .tl::before{
+    content:''; position:absolute; left:0; top:1.9rem; bottom:1.9rem; width:2px;
+    background: linear-gradient(180deg, rgba(0,91,172,.55), rgba(233,113,50,.35));
+  }
+  .tl-item{ position:relative; }
+  .tl-dot{
+    position:absolute; left:-1.6rem; top:1.7rem;
+    width:13px; height:13px; margin-left:-5.5px;
+    border-radius:999px; background:#fff;
+    border:3px solid rgb(var(--brand-rgb));
+    box-shadow: 0 0 0 4px rgba(0,91,172,.09);
+  }
 
-    @keyframes fly {
-        from {
-            transform: translateZ(0px);
-            opacity: .6;
-        }
-        to {
-            transform: translateZ(200px);
-            opacity: .8;
-        }
-    }
+  .honor-year{ font-size:34px; font-weight:700; color: rgba(0,91,172,.85); line-height:1; }
+  .honor-li{ position:relative; padding-left:1rem; font-size:15px; line-height:1.6; color:#2c3a4d; }
+  .honor-li::before{
+    content:''; position:absolute; left:0; top:.55rem;
+    width:6px; height:6px; border-radius:2px; background: rgba(233,113,50,.85);
+  }
 
-    .title {
-        position: absolute;
-        display: flex;
-        justify-content: left;
-        left: 100px;
-        right: 0;
-        top: 300px;
-        margin: auto;
-        bottom: 0;
-        color: #fff;
-        font-size: 24px;
-        font-weight: 500;
-    }
+  .sec-num{ font-size:38px; font-weight:700; color: rgba(0,91,172,.18); line-height:1; }
+  .sec-title{ font-size:26px; font-weight:800; line-height:1.2; margin:0; }
+  .sec-en{ font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#8a97a8; margin-top:.35rem; font-weight:600; }
+  @media (max-width:640px){ .sec-num{ font-size:30px; } .sec-title{ font-size:22px; } }
 
-    .titles {
-        position: absolute;
-        display: flex;
-        justify-content: left;
-        left: 100px;
-        right: 0;
-        top: 380px;
-        margin: auto;
-        bottom: 0;
-        color: #fff;
-        font-size: 20px;
-        font-weight: 500;
-    }
-
-    .icon {
-        width: 15px;
-        height: 15px;
-        padding: 5px;
-        border: 2px solid #fff;
-        border-radius: 100%;
-        position: absolute;
-        left: 49%;
-        bottom: 50px;
-        animation: downs 2s linear infinite;
-    }
-
-    @keyframes downs {
-        from {
-            transform: translatey(0px);
-            opacity: .6;
-        }
-        to {
-            transform: translatey(30px);
-            opacity: .8;
-        }
-    }
-
-    .ribbon {
-        display: flex;
-        justify-content: center;
-        position: absolute;
-        right: 300px;
-        top: 50px;
-        margin: auto;
-    }
-
-    .ribbon:after,
-    .ribbon:before {
-        margin-top: 0.5em;
-        content: "";
-        display: flex;
-    ;
-        border: 1.5em solid #fff;
-    }
-
-    .ribbon:after {
-        border-right-color: transparent;
-    }
-
-    .ribbon:before {
-        border-left-color: transparent;
-    }
-
-    .ribbon a:link,
-    .ribbon a:visited {
-        color: #000;
-        text-decoration: none;
-        height: 3.5em;
-        overflow: hidden;
-    }
-
-    .ribbon span {
-        background: #fff;
-        display: inline-block;
-        line-height: 3em;
-        padding: 0 1.5em;
-        margin-top: 0.5em;
-        position: relative;
-        -webkit-transition: background-color 0.2s, margin-top 0.2s;
-        /* Saf3.2+, Chrome */
-        -moz-transition: background-color 0.2s, margin-top 0.2s;
-        /* FF4+ */
-        -ms-transition: background-color 0.2s, margin-top 0.2s;
-        /* IE10 */
-        -o-transition: background-color 0.2s, margin-top 0.2s;
-        /* Opera 10.5+ */
-        transition: background-color 0.2s, margin-top 0.2s;
-    }
-
-    .ribbon a:hover span {
-        background: #FFD204;
-        margin-top: 0;
-    }
-
-    .ribbon span:before {
-        content: "";
-        position: absolute;
-        top: 3em;
-        left: 0;
-        border-right: 0.5em solid #9B8651;
-        border-bottom: 0.5em solid #fff;
-    }
-
-    .ribbon span:after {
-        content: "";
-        position: absolute;
-        top: 3em;
-        right: 0;
-        border-left: 0.5em solid #9B8651;
-        border-bottom: 0.5em solid #fff;
-    }
-
-    .introduce {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .introduce_item {
-        display: flex;
-        justify-content: center;
-        margin-top: 60px;
-    }
-
-    .introduce_item_img {
-        width: 800px;
-        height: 500px;
-    }
-
-    .introduce_item_title {
-        width: 300px;
-        font-size: 18px;
-        line-height: 36px;
-        align-self: center;
-        padding-left: 100px;
-    }
-
-    .introduce_item_titles {
-        width: 300px;
-        font-size: 18px;
-        line-height: 36px;
-        align-self: center;
-        padding-right: 100px;
-    }
-
-    audio {
-        position: fixed;
-        bottom: 50px;
-        right: 0;
-    }
-
-    .music_img {
-        position: fixed;
-        bottom: 50px;
-        right: 50px;
-        width: 40px;
-        height: 30px;
-        animation: muscis 5s linear infinite;
-    }
-
-    @keyframes muscis {
-        from {
-            transform: rotate (0deg);
-            opacity: .6;
-        }
-        to {
-            transform: rotate(360deg);
-            opacity: .8;
-        }
-    }
-
-    .icons {
-        display: flex;
-        justify-content: space-between;
-        padding: 0 400px;
-        box-sizing: border-box;
-        overflow: hidden;
-    }
-
-    .icons_items {
-        display: flex;
-        flex-direction: column;
-        font-size: 20px;
-        margin-top: 80px;
-        width: 200px;
-    }
-
-    .icons_items_imgs {
-        width: 200px;
-        margin-bottom: 30px;
-    }
-
-    #footer{
-        display: flex;
-        justify-content: center;
-        margin-top: 50px;
-        overflow: hidden;
-    }
-
+  .link-card{
+    display:flex; align-items:center; gap:.75rem;
+    padding:.85rem .95rem; text-decoration:none;
+    background: rgba(255,255,255,.82);
+    border:1px solid rgba(0,91,172,.10);
+    border-radius:14px;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease;
+  }
+  .link-card:hover{ transform: translateY(-3px); border-color: rgba(0,91,172,.35); box-shadow: 0 18px 36px -20px rgba(0,60,120,.40); }
+  .link-ic{
+    width:36px; height:36px; border-radius:11px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(0,91,172,.08); color: rgb(var(--brand-rgb));
+  }
+  .link-card:hover .link-ic{ background: rgba(0,91,172,.14); }
 </style>
+</head>
 <body>
-<div class="home">
-    <div class="content">
-        <div class="stars"></div>
-        <img class="bgc" src="./img/imgs38.jpg" width="100%" alt="">
-        <h3 class="title">欢迎来到我的个人网站 <br> Welcome to my personal website</h3>
-        <h3 class="titles">今天也要加油鸭</h3>
-        <img class="icon" src="./favicon.ico" alt="">
-        <div class='ribbon'>
-            <a href='./index.html'><span>Home</span></a>
-            <a href='./about.html'><span>About</span></a>
-            <a href='./gift.html'><span>Speech</span></a>
-            <a href='./contact.html'><span>Contact</span></a>
-        </div>
+
+<header class="sticky top-0 z-50">
+  <div class="backdrop-blur-xl bg-white/70 border-b border-[rgba(0,91,172,.08)]">
+    <div class="max-w-[1120px] mx-auto px-5 md:px-8 h-[60px] flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 no-underline">
+        <span class="w-[30px] h-[30px] rounded-[10px] bg-[rgb(var(--brand-rgb))] text-white text-[13px] font-bold flex items-center justify-center">XM</span>
+        <span class="font-semibold text-[15px] text-[#16202f] tracking-wide">Xu Mian</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-1 text-[14px] font-medium">
+        <a class="nav-link no-underline" href="#education">教育经历</a>
+        <a class="nav-link no-underline" href="#honors">荣誉奖项</a>
+        <a class="nav-link no-underline" href="#projects">项目竞赛</a>
+        <a class="nav-link no-underline" href="#sports">体育田径</a>
+        <a class="nav-link no-underline" href="#contact">联系我</a>
+      </nav>
+      <a href="#contact" class="md:hidden text-[13px] font-semibold text-[rgb(var(--brand-rgb))] no-underline px-2.5 py-1.5 rounded-[8px] bg-[rgba(0,91,172,.08)]">联系</a>
     </div>
-    <div class="icons">
-        <div class="icons_items">
-            <img class="icons_items_imgs" src="./img/xuexiao.png" alt="">
-            <span>教学楼是我们每天必去取经之地</span>
+  </div>
+</header>
+
+<section id="top" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 pt-9 md:pt-14 pb-6">
+    <div class="grid lg:grid-cols-[1.12fr_.88fr] gap-8 lg:gap-12 items-center">
+      <div class="stagger">
+        <p class="m-0 text-[12px] tracking-[0.28em] uppercase text-[rgba(0,91,172,.78)] font-semibold">Artificial Intelligence · Xiamen University</p>
+        <h1 class="display-serif m-0 mt-3 text-[42px] md:text-[54px] lg:text-[64px] leading-[1.05] font-black">Xu Mian</h1>
+        <p class="zh-serif m-0 mt-2.5 text-[21px] md:text-[25px] leading-snug text-[#16202f]">厦门大学 · 人工智能 · 硕士在读</p>
+        <p class="m-0 mt-2 text-[15px] md:text-[16px] leading-relaxed text-[#5b6b80]">M.S. Student in Artificial Intelligence, Excellence Engineer School, Xiamen University</p>
+        <div class="flex flex-wrap gap-2 mt-5">
+          <span class="badge">厦门大学 · 信息学院</span>
+          <span class="badge">厦门大学 · 卓越工程师学院</span>
+          <span class="badge">人工智能</span>
+          <span class="badge">推免录取</span>
+          <span class="badge accent">挑战杯全国特等奖</span>
+          <span class="badge accent">CCF CSP 325 分</span>
+          <span class="badge accent">蓝桥杯省级二等奖</span>
+          <span class="badge accent">田径 · 三级跳远</span>
         </div>
-        <div class="icons_items">
-            <img class="icons_items_imgs" src="./img/canting.png" alt="">
-            <span>每天都要在食堂里面纠结到底吃什么</span>
+        <div class="flex flex-wrap gap-3 mt-7">
+          <a href="#projects" class="btn-primary">看看我的项目<span aria-hidden="true">→</span></a>
+          <a href="#contact" class="btn-ghost">联系我</a>
         </div>
-        <div class="icons_items">
-            <img class="icons_items_imgs" src="./img/fengjing.png" alt="">
-            <span>午饭过后可以躺着休息晒晒太阳的小山坡</span>
+      </div>
+      <div class="relative">
+        <img src="http://pic.rmb.bdstatic.com/bjh/240512/events/900539f32d64c483ea578a3bd7f909614939.jpeg" alt="厦门大学校园风光" loading="lazy"
+             class="w-full h-[200px] md:h-[300px] lg:h-[340px] object-cover rounded-[20px] border border-white shadow-[0_24px_60px_-30px_rgba(0,60,120,.55)]">
+        <div class="absolute left-4 -bottom-4 bg-white/92 backdrop-blur rounded-[12px] border border-[rgba(0,91,172,.14)] px-3.5 py-2 shadow-[0_14px_30px_-18px_rgba(0,60,120,.5)]">
+          <p class="m-0 text-[11px] tracking-[0.18em] uppercase text-[#8a97a8] font-semibold">Research Focus</p>
+          <p class="m-0 mt-0.5 text-[15px] font-bold text-[#16202f]">时序预测</p>
         </div>
-        <div class="icons_items">
-            <img class="icons_items_imgs" src="./img/yewan.png" alt="">
-            <span>忙碌的一天结束啦爬上小床跟世界说晚安</span>
-        </div>
+      </div>
     </div>
-    <div class="introduce">
-        <div class="introduce_item">
-            <img class="introduce_item_img" src="./img/imgs15.jpg" alt="">
-            <span class="introduce_item_title">天空还是一片浅蓝,转眼间东方出现了一道红霞,红霞慢慢地在扩大，不大一会就染红了小半边天。颜色红得可爱， 又 过了一会儿,在那个地方出现了太阳的小半边脸。</span>
+  </div>
+</section>
 
-        </div>
-        <div class="introduce_item">
-
-            <span class="introduce_item_titles">当清晨的阳光洒进我们温馨的寝室，忙碌的一天又开始了，闹钟开始响起，每个人睡眼惺忪，从床上爬起，忙忙碌碌的穿梭在食堂与教室之间</span>
-            <img class="introduce_item_img" src="./img/imgs16.jpg" alt="">
-        </div>
-        <div class="introduce_item">
-            <img class="introduce_item_img" src="./img/imgs17.jpg" alt="">
-            <span class="introduce_item_title">温暖的阳光照耀着大地，远处的小山都金灿灿的美轮美奂，它穿梭于微隙的气息。舒倘，漫长。紫檀的香味，弥漫在春日，把天地间一切空虚盈满，阳光下，是一道纤绝的尘陌，呢喃着天真，充盈着那抹曾经深不可测的孤清而飘逸的影。</span>
-        </div>
-        <div class="introduce_item">
-            <span class="introduce_item_titles">当晚自习结束后，抬头望向天空，几颗大而亮的星星挂在夜空，仿佛是天上的人儿提着灯笼在巡视那浩瀚的太空。美丽极了，裹紧衣裳，在这优美的夜色中慢慢的走回寝室。</span>
-            <img class="introduce_item_img" src="./img/imgs18.jpg" alt="">
-        </div>
-        <div id="footer">
-            <a href="http://beian.miit.gov.cn/" target="_blank"><center>京ICP备19024686号-2</center></a>
-        </div>
+<section>
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 pb-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 stagger">
+      <div class="kpi">
+        <p class="m-0"><span class="kpi-num" data-count="1">1</span><span class="kpi-unit">项</span></p>
+        <p class="kpi-label">挑战杯全国特等奖</p>
+        <p class="kpi-sub">National Grand Prize</p>
+      </div>
+      <div class="kpi">
+        <p class="m-0"><span class="kpi-num" data-count="325">325</span><span class="kpi-unit">分</span></p>
+        <p class="kpi-label">CCF CSP 认证</p>
+        <p class="kpi-sub">第 33 次认证</p>
+      </div>
+      <div class="kpi">
+        <p class="m-0"><span class="kpi-num" data-count="3">3</span><span class="kpi-unit">项</span></p>
+        <p class="kpi-label">校级奖学金</p>
+        <p class="kpi-sub">2024 / 2025 / 2026</p>
+      </div>
+      <div class="kpi">
+        <p class="m-0"><span class="kpi-num" data-count="4">4</span><span class="kpi-unit">届</span></p>
+        <p class="kpi-label">田径运动会获奖</p>
+        <p class="kpi-sub">第 57 – 60 届</p>
+      </div>
     </div>
-    <audio autoplay="autoplay" id="audio" loop="loop">
-        <source src="./video/music.mp3" type="audio/MP3">
+  </div>
+</section>
 
-    </audio>
-    <img class="music_img" src="./img/music_img.png" alt="">
-</div>
+<section id="education" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-9 md:py-12">
+    <div class="flex items-end gap-3.5">
+      <span class="sec-num display-serif">01</span>
+      <div>
+        <h2 class="sec-title">教育经历</h2>
+        <p class="sec-en m-0">Education</p>
+      </div>
+    </div>
 
-</body>
+    <div class="tl mt-7 grid gap-5 stagger">
+      <div class="tl-item card p-5 md:p-6">
+        <span class="tl-dot"></span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="chip">2026.09 – 至今</span>
+          <span class="chip accent">推免录取</span>
+        </div>
+        <h3 class="m-0 mt-3 text-[18px] md:text-[20px] font-bold">厦门大学 · 卓越工程师学院</h3>
+        <p class="m-0 mt-1 text-[15px] md:text-[16px] text-[#4a5a70]">人工智能 · 硕士在读</p>
+        <p class="m-0 mt-1 text-[13px] text-[#8a97a8]">M.S. in Artificial Intelligence, Excellence Engineer School</p>
+        <p class="m-0 mt-3 text-[15px] text-[#4a5a70]">研究方向：<strong class="text-[#16202f]">时序预测</strong></p>
+      </div>
+
+      <div class="tl-item card p-5 md:p-6">
+        <span class="tl-dot"></span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="chip">2022.09 – 2026.06</span>
+        </div>
+        <h3 class="m-0 mt-3 text-[18px] md:text-[20px] font-bold">厦门大学 · 信息学院</h3>
+        <p class="m-0 mt-1 text-[15px] md:text-[16px] text-[#4a5a70]">人工智能 · 本科</p>
+        <p class="m-0 mt-1 text-[13px] text-[#8a97a8]">B.Eng. in Artificial Intelligence, School of Informatics</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="honors" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-9 md:py-12">
+    <div class="flex items-end gap-3.5">
+      <span class="sec-num display-serif">02</span>
+      <div>
+        <h2 class="sec-title">荣誉与奖项</h2>
+        <p class="sec-en m-0">Honors &amp; Awards</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 mt-7 stagger">
+      <div class="card p-5">
+        <p class="honor-year display-serif m-0">2026</p>
+        <ul class="list-none m-0 mt-3.5 p-0 grid gap-2">
+          <li class="honor-li">校三好学生</li>
+          <li class="honor-li">优秀毕业生</li>
+          <li class="honor-li">中国工商银行校级奖学金</li>
+        </ul>
+        <p class="m-0 mt-3.5 text-[12px] leading-relaxed text-[#8a97a8]">Merit Student · Outstanding Graduate · ICBC University-level Scholarship</p>
+      </div>
+      <div class="card p-5">
+        <p class="honor-year display-serif m-0">2025</p>
+        <ul class="list-none m-0 mt-3.5 p-0 grid gap-2">
+          <li class="honor-li">校三好学生</li>
+          <li class="honor-li">学业优秀一等奖学金</li>
+        </ul>
+        <p class="m-0 mt-3.5 text-[12px] leading-relaxed text-[#8a97a8]">Merit Student · First-Class Academic Excellence Scholarship</p>
+      </div>
+      <div class="card p-5">
+        <p class="honor-year display-serif m-0">2024</p>
+        <ul class="list-none m-0 mt-3.5 p-0 grid gap-2">
+          <li class="honor-li">校三好学生</li>
+          <li class="honor-li">学业优秀二等奖学金</li>
+        </ul>
+        <p class="m-0 mt-3.5 text-[12px] leading-relaxed text-[#8a97a8]">Merit Student · Second-Class Academic Excellence Scholarship</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-9 md:py-12">
+    <div class="flex items-end gap-3.5">
+      <span class="sec-num display-serif">03</span>
+      <div>
+        <h2 class="sec-title">项目与竞赛</h2>
+        <p class="sec-en m-0">Projects &amp; Competitions</p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-4 mt-7 stagger">
+      <article class="card overflow-hidden lg:col-span-2">
+        <div class="grid md:grid-cols-2 h-full">
+          <div class="p-5 md:p-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="chip accent">全国特等奖</span>
+              <span class="chip">2025</span>
+            </div>
+            <h3 class="m-0 mt-3 text-[18px] md:text-[20px] font-bold leading-snug">第十九届“挑战杯”全国大学生课外学术科技作品竞赛</h3>
+            <p class="m-0 mt-2 text-[15px] md:text-[16px] text-[#4a5a70] leading-relaxed">“人工智能 +” 挑战赛 · 端侧可部署的双臂操作算法设计赛道</p>
+            <p class="m-0 mt-3 text-[15px] text-[#4a5a70] leading-relaxed"><strong class="text-[#16202f]">负责内容：</strong>RoboTwin 仿真器部署与仿真数据采集，SEM 模型训练与调试</p>
+            <p class="m-0 mt-3 text-[12px] leading-relaxed text-[#8a97a8]">National Grand Prize · Deployed the RoboTwin simulator, collected simulation data, and trained / tuned the SEM model</p>
+          </div>
+          <img src="http://n.sinaimg.cn/sinakd20250729s/367/w2048h1519/20250729/e95d-f84cded18fdbf51b9b209c5a778b40d9.jpg" alt="双臂机器人操作示意" loading="lazy"
+               class="w-full h-[190px] md:h-full object-cover">
+        </div>
+      </article>
+
+      <article class="card p-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="chip">2025</span>
+          <span class="badge accent">二等奖</span>
+        </div>
+        <h3 class="m-0 mt-3 text-[17px] md:text-[18px] font-bold leading-snug">中美青年创客大赛</h3>
+        <p class="m-0 mt-2 text-[15px] text-[#4a5a70] leading-relaxed">厦门赛区二等奖</p>
+        <p class="m-0 mt-2.5 text-[12px] text-[#8a97a8]">Xiamen Regional Second Prize</p>
+      </article>
+
+      <article class="card p-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="chip">第 33 次</span>
+          <span class="badge">认证</span>
+        </div>
+        <h3 class="m-0 mt-3 text-[17px] md:text-[18px] font-bold leading-snug">CCF CSP 计算机软件能力认证</h3>
+        <p class="m-0 mt-2 text-[15px] text-[#4a5a70] leading-relaxed">成绩：<strong class="text-[rgb(var(--brand-rgb))]">325 分</strong></p>
+        <p class="m-0 mt-2.5 text-[12px] text-[#8a97a8]">CCF Certified Software Professional</p>
+      </article>
+
+      <article class="card p-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="chip">第 16 届</span>
+          <span class="badge accent">二等奖</span>
+        </div>
+        <h3 class="m-0 mt-3 text-[17px] md:text-[18px] font-bold leading-snug">蓝桥杯全国软件和信息技术专业人才大赛</h3>
+        <p class="m-0 mt-2 text-[15px] text-[#4a5a70] leading-relaxed">福建赛区 C/C++ 程序设计大学 A 组 二等奖</p>
+        <p class="m-0 mt-2.5 text-[12px] text-[#8a97a8]">Provincial Second Prize, Group A (C/C++), Fujian Region</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="sports" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-9 md:py-12">
+    <div class="flex items-end gap-3.5">
+      <span class="sec-num display-serif">04</span>
+      <div>
+        <h2 class="sec-title">体育与兴趣</h2>
+        <p class="sec-en m-0">Sports &amp; Interests</p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-4 mt-7 stagger">
+      <div class="card p-5 md:p-6">
+        <h3 class="m-0 text-[17px] md:text-[18px] font-bold">校运会名次走势</h3>
+        <p class="m-0 mt-1.5 text-[13px] text-[#8a97a8]">厦门大学学生田径运动会 · 名次越小成绩越好</p>
+        <div id="sportChart" class="w-full h-[290px] md:h-[310px] mt-2"></div>
+      </div>
+
+      <div class="grid gap-4 content-start">
+        <img src="http://q2.itc.cn/q_70/images03/20250919/6860c758b69a4d1cb1d734f437e4a0fa.jpeg" alt="三级跳远比赛" loading="lazy"
+             class="w-full h-[180px] md:h-[200px] object-cover rounded-[16px] border border-white shadow-[0_18px_40px_-26px_rgba(0,60,120,.55)]">
+        <div class="card p-5">
+          <h3 class="m-0 text-[16px] md:text-[17px] font-bold">参赛成绩</h3>
+          <ul class="list-none m-0 mt-3 p-0 grid gap-2.5">
+            <li class="honor-li">第 60 届 · 男子 110 米栏 第六名</li>
+            <li class="honor-li">第 59 届 · 男子三级跳远 第三名</li>
+            <li class="honor-li">第 58 届 · 男子三级跳远 第二名</li>
+            <li class="honor-li">第 57 届 · 男子三级跳远 第三名</li>
+          </ul>
+          <p class="m-0 mt-3.5 text-[12px] leading-relaxed text-[#8a97a8]">Track &amp; Field enthusiast, competed in Xiamen University Student Track and Field Games</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="scroll-mt-[76px]">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-9 md:py-12 pb-4">
+    <div class="flex items-end gap-3.5">
+      <span class="sec-num display-serif">05</span>
+      <div>
+        <h2 class="sec-title">找到我</h2>
+        <p class="sec-en m-0">Find Me</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-7 stagger">
+      <a class="link-card" href="https://blog.csdn.net/Xm041206" target="_blank" rel="noopener">
+        <span class="link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] shrink-0"><polyline points="8 7 4 12 8 17"/><polyline points="16 7 20 12 16 17"/></svg>
+        </span>
+        <span>
+          <span class="block text-[15px] font-semibold text-[#16202f]">CSDN 博客</span>
+          <span class="block text-[12px] text-[#8a97a8] mt-0.5">技术笔记</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://www.cnblogs.com/xumian-space" target="_blank" rel="noopener">
+        <span class="link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] shrink-0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span>
+          <span class="block text-[15px] font-semibold text-[#16202f]">博客园</span>
+          <span class="block text-[12px] text-[#8a97a8] mt-0.5">随笔与归档</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://www.zhihu.com/people/duke-36-25" target="_blank" rel="noopener">
+        <span class="link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] shrink-0"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4.2-.9L3 21l1.9-4.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+        </span>
+        <span>
+          <span class="block text-[15px] font-semibold text-[#16202f]">知乎</span>
+          <span class="block text-[12px] text-[#8a97a8] mt-0.5">问答与思考</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://github.com/XuMian-xm" target="_blank" rel="noopener">
+        <span class="link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] shrink-0"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </span>
+        <span>
+          <span class="block text-[15px] font-semibold text-[#16202f]">GitHub</span>
+          <span class="block text-[12px] text-[#8a97a8] mt-0.5">代码与项目</span>
+        </span>
+      </a>
+      <a class="link-card" href="mailto:2729035426@qq.com">
+        <span class="link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] shrink-0"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m2.5 7.5 9.5 6 9.5-6"/></svg>
+        </span>
+        <span>
+          <span class="block text-[15px] font-semibold text-[#16202f]">邮箱联系</span>
+          <span class="block text-[12px] text-[#8a97a8] mt-0.5">欢迎来信</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="mt-6">
+  <div class="max-w-[1120px] mx-auto px-5 md:px-8 py-7 border-t border-[rgba(0,91,172,.10)]">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="m-0 text-[13px] text-[#8a97a8]">Xu Mian · 厦门大学人工智能 · 个人主页</p>
+      <p class="m-0 text-[12px] tracking-[0.14em] uppercase text-[#a8b3c1]">Artificial Intelligence · Xiamen University</p>
+    </div>
+  </div>
+</footer>
+
 <script>
-    let mucics = document.getElementById('audio')
-    document.body.addEventListener('mousemove', function() {
-        setTimeout(() => {
-            mucics.play();
-        }, 2000);
-    }, false);
+(function () {
+  function runCounters() {
+    var els = document.querySelectorAll('[data-count]');
+    if (!window.gsap) return;
+    els.forEach(function (el) {
+      var target = parseFloat(el.getAttribute('data-count'));
+      if (isNaN(target)) return;
+      var obj = { v: 0 };
+      window.gsap.to(obj, {
+        v: target,
+        duration: 1.1,
+        ease: 'power2.out',
+        onUpdate: function () { el.textContent = String(Math.round(obj.v)); }
+      });
+    });
+  }
+
+  function initChart() {
+    var dom = document.getElementById('sportChart');
+    if (!dom || !window.echarts) return;
+    var chart = window.echarts.init(dom);
+    var axisFont = { fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif' };
+    chart.setOption({
+      textStyle: axisFont,
+      grid: { left: 44, right: 24, top: 44, bottom: 48 },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(255,255,255,.97)',
+        borderColor: 'rgba(0,91,172,.22)',
+        borderWidth: 1,
+        padding: [8, 12],
+        textStyle: { color: '#16202f', fontSize: 12 },
+        formatter: function (params) {
+          var html = '<strong>' + params[0].axisValue + '</strong><br/>';
+          params.forEach(function (p) {
+            if (p.value === null || p.value === undefined) return;
+            html += p.marker + p.seriesName + '：第 ' + p.value + ' 名<br/>';
+          });
+          return html;
+        }
+      },
+      legend: {
+        data: ['三级跳远', '110 米栏'],
+        bottom: 0,
+        icon: 'roundRect',
+        itemWidth: 12,
+        itemHeight: 8,
+        itemGap: 18,
+        textStyle: { color: '#5b6b80', fontSize: 12, fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif' }
+      },
+      xAxis: {
+        type: 'category',
+        data: ['第 57 届', '第 58 届', '第 59 届', '第 60 届'],
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: 'rgba(0,91,172,.22)' } },
+        axisTick: { show: false },
+        axisLabel: { color: '#5b6b80', fontSize: 11, fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif' }
+      },
+      yAxis: {
+        type: 'value',
+        inverse: true,
+        min: 0,
+        max: 8,
+        interval: 2,
+        name: '名次',
+        nameTextStyle: { color: '#8a97a8', fontSize: 11, padding: [0, 0, 0, -22] },
+        axisLabel: { color: '#8a97a8', fontSize: 11, fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif' },
+        splitLine: { lineStyle: { color: 'rgba(0,91,172,.08)' } }
+      },
+      series: [
+        {
+          name: '三级跳远',
+          type: 'line',
+          smooth: true,
+          connectNulls: false,
+          data: [3, 2, 3, null],
+          symbol: 'circle',
+          symbolSize: 10,
+          lineStyle: { width: 3, color: '#005BAC' },
+          itemStyle: { color: '#005BAC', borderColor: '#ffffff', borderWidth: 2 },
+          areaStyle: {
+            color: {
+              type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(0,91,172,.18)' },
+                { offset: 1, color: 'rgba(0,91,172,0)' }
+              ]
+            }
+          },
+          label: {
+            show: true,
+            color: '#0a4a86',
+            fontSize: 11,
+            fontWeight: 600,
+            formatter: function (p) { return p.value ? '第' + p.value + '名' : ''; }
+          }
+        },
+        {
+          name: '110 米栏',
+          type: 'line',
+          smooth: true,
+          data: [null, null, null, 6],
+          symbol: 'circle',
+          symbolSize: 10,
+          lineStyle: { width: 3, color: '#E97132' },
+          itemStyle: { color: '#E97132', borderColor: '#ffffff', borderWidth: 2 },
+          label: {
+            show: true,
+            color: '#b3521c',
+            fontSize: 11,
+            fontWeight: 600,
+            formatter: function (p) { return p.value ? '第' + p.value + '名' : ''; }
+          }
+        }
+      ]
+    });
+    window.addEventListener('resize', function () { chart.resize(); });
+  }
+
+  function boot() {
+    runCounters();
+    initChart();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
 </script>
-
-</html>
-
+</body>
 </html>
